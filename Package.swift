@@ -49,6 +49,9 @@ let extraCudaIncludePaths =
 /// Defaults to the copy shipped with the CUDA toolkit. MLX pins its own CCCL
 /// version, so allow pointing at that copy instead when the two differ.
 let cudaCcclDir = Context.environment["MLX_CCCL_DIR"] ?? "/usr/local/cuda/include/cccl"
+let cudaArchList =
+    Context.environment["MLX_CUDA_ARCH_LIST"]
+    ?? "sm_75,compute_75,sm_80,compute_80,sm_89,compute_89,sm_90,compute_90"
 
 let noMetalCmlxExcludes = [
     // Exclude Metal backend files, but keep no_metal.cpp for stubs
@@ -166,6 +169,7 @@ let noCudaCmlxExcludes = [
                 .unsafeFlags(["-I/usr/local/cuda/include"]),
                 .unsafeFlags(["-I\(cudaCcclDir)"]),
                 .define("MLX_CCCL_DIR", to: "\"\(cudaCcclDir)\""),
+                .define("MLX_CUDA_ARCH_LIST", to: "\"\(cudaArchList)\""),
             ] + extraCudaIncludePaths.map { .unsafeFlags(["-I\($0)"]) }
 
         linkerSettings = [
@@ -201,9 +205,8 @@ let noCudaCmlxExcludes = [
                 "mlx/mlx/backend/no_cpu",  // Exclude no_cpu backend on Linux, use cpu instead
                 "mlx/mlx/backend/cpu/gemms/bnns.cpp",  // macOS Accelerate version
                 "mlx-conditional",
+                "mlx-c-overrides",  // Exclude on Linux CPU - calls metal_kernel unconditionally
                 "mlx-c/mlx/c/metal.cpp",
-
-                "mlx-c/mlx/c/fast.cpp",  // Exclude on Linux - calls metal_kernel unconditionally
 
             ] + noMetalCmlxExcludes + noCudaCmlxExcludes
 
@@ -261,6 +264,7 @@ let noCudaCmlxExcludes = [
         .linkedFramework("Foundation"),
         .linkedFramework("Metal"),
         .linkedFramework("Accelerate"),
+        .linkedFramework("IOKit", .when(platforms: [.macOS])),
     ]
 
     let mlxSwiftExcludes: [String] = [
@@ -277,6 +281,8 @@ let cmlx = Target.target(
 
         // example code
         "mlx-c/examples",
+        // overridden by mlx-c-overrides/fast_v0325.cpp until ml-explore/mlx-c#145 lands
+        "mlx-c/mlx/c/fast.cpp",
 
         // vendored library, include header only
         "json",
@@ -338,7 +344,7 @@ let cmlx = Target.target(
         .headerSearchPath("mlx-c"),
         .headerSearchPath("json/single_include/nlohmann"),
         .headerSearchPath("fmt/include"),
-        .define("MLX_VERSION", to: "\"0.32.0\""),
+        .define("MLX_VERSION", to: "\"0.32.5\""),
         .disableWarning("shorten-64-to-32"),
     ],
     linkerSettings: linkerSettings,

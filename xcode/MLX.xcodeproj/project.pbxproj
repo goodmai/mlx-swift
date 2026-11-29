@@ -372,6 +372,7 @@
 				mlx/c/distributed.h,
 				mlx/c/error.h,
 				mlx/c/export.h,
+				mlx/c/fast.cpp,
 				mlx/c/fast.h,
 				mlx/c/fft.h,
 				mlx/c/graph_utils.h,
@@ -647,9 +648,9 @@
 				mlx/backend/common/CMakeLists.txt,
 				mlx/backend/common/compiled.h,
 				mlx/backend/common/copy.h,
+				mlx/backend/common/custom_kernel.h,
 				mlx/backend/common/hadamard.h,
 				mlx/backend/common/matmul.h,
-				mlx/backend/common/metal_kernel.h,
 				mlx/backend/common/quantized.h,
 				mlx/backend/common/reduce.h,
 				mlx/backend/common/slicing.h,
@@ -773,6 +774,7 @@
 				mlx/backend/cuda/event.h,
 				mlx/backend/cuda/fence.cpp,
 				mlx/backend/cuda/fft.cu,
+				mlx/backend/cuda/gated_delta_update.cu,
 				mlx/backend/cuda/gemms/block_mask.cu,
 				mlx/backend/cuda/gemms/block_mask.h,
 				mlx/backend/cuda/gemms/cublas_gemm_batched_12_0.cpp,
@@ -1076,6 +1078,7 @@
 				mlx/CMakeLists.txt,
 				mlx/compile_impl.h,
 				mlx/compile.h,
+				mlx/config.h,
 				mlx/device.h,
 				mlx/distributed/CMakeLists.txt,
 				mlx/distributed/distributed_impl.h,
@@ -1198,6 +1201,7 @@
 				python/src/array.cpp,
 				python/src/buffer.h,
 				python/src/CMakeLists.txt,
+				python/src/config.cpp,
 				python/src/constants.cpp,
 				python/src/convert.cpp,
 				python/src/convert.h,
@@ -1229,6 +1233,7 @@
 				python/src/utils.cpp,
 				python/src/utils.h,
 				python/tests/__main__.py,
+				python/tests/conftest.py,
 				python/tests/mlx_distributed_tests.py,
 				python/tests/mlx_tests.py,
 				python/tests/mpi_test_distributed.py,
@@ -1240,6 +1245,7 @@
 				python/tests/test_bf16.py,
 				python/tests/test_blas.py,
 				python/tests/test_compile.py,
+				python/tests/test_config.py,
 				python/tests/test_constants.py,
 				python/tests/test_conv_transpose.py,
 				python/tests/test_conv.py,
@@ -1281,6 +1287,7 @@
 				tests/blas_tests.cpp,
 				tests/CMakeLists.txt,
 				tests/compile_tests.cpp,
+				tests/config_tests.cpp,
 				tests/creations_tests.cpp,
 				tests/cuda_tests.cpp,
 				tests/custom_vjp_tests.cpp,
@@ -1290,6 +1297,7 @@
 				tests/export_import_tests.cpp,
 				tests/fft_tests.cpp,
 				tests/gpu_tests.cpp,
+				tests/jaccl_tests.cpp,
 				tests/linalg_tests.cpp,
 				tests/load_tests.cpp,
 				tests/ops_tests.cpp,
@@ -1310,7 +1318,7 @@
 				"mlx-allocator.h",
 				"mlx-api.h",
 				"mlx-array.h",
-				"mlx-backend-common-metal_kernel.h",
+				"mlx-backend-common-custom_kernel.h",
 				"mlx-backend-common-utils.h",
 				"mlx-backend-cpu-encoder.h",
 				"mlx-backend-cuda-cuda.h",
@@ -1348,6 +1356,7 @@
 				"mlx-c-vector.h",
 				"mlx-c-version.h",
 				"mlx-compile.h",
+				"mlx-config.h",
 				"mlx-device.h",
 				"mlx-distributed-distributed.h",
 				"mlx-distributed-ops.h",
@@ -1669,6 +1678,11 @@
 			path = "mlx-conditional";
 			sourceTree = "<group>";
 		};
+		C3AE97882EAAAAAD000BD280 /* mlx-c-overrides */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "mlx-c-overrides";
+			sourceTree = "<group>";
+		};
 		C3AE98112EAAAAAD000BD280 /* mlx-generated */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -1844,6 +1858,7 @@
 				C3AE908B2EAAA47E000BD280 /* metal-cpp */,
 				C3AE97002EAAAAAD000BD280 /* mlx */,
 				C3AE9D992EAAAB29000BD280 /* mlx-c */,
+				C3AE97882EAAAAAD000BD280 /* mlx-c-overrides */,
 				C3AE97872EAAAAAD000BD280 /* mlx-conditional */,
 				C3AE98112EAAAAAD000BD280 /* mlx-generated */,
 			);
@@ -1988,6 +2003,7 @@
 				C3AE908B2EAAA47E000BD280 /* metal-cpp */,
 				C3AE97002EAAAAAD000BD280 /* mlx */,
 				C3AE97872EAAAAAD000BD280 /* mlx-conditional */,
+				C3AE97882EAAAAAD000BD280 /* mlx-c-overrides */,
 				C3AE98112EAAAAAD000BD280 /* mlx-generated */,
 				C3AE9D992EAAAB29000BD280 /* mlx-c */,
 				C3CB25472EB11EFE0029A645 /* framework */,
